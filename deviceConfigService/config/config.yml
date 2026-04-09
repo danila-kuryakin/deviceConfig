@@ -1,0 +1,10 @@
+server:
+  port:
+    rest: 8081
+
+database:
+  host: db-postgres #localhost
+  port: 5432
+  dbname: deviceConfigService
+  sslmode: disable
+
