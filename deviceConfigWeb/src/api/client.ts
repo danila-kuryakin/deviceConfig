@@ -79,14 +79,12 @@ class ApiClient {
         });
     }
 
-    async getDevices(params?: {
+    private buildQueryParams(params?: {
         is_active?: boolean;
         search?: string;
         page?: number;
         limit?: number;
-    }): Promise<DeviceListResponse> {
-        console.log('🔍 GET /devices - Получение устройств');
-
+    }): string {
         const queryParams = new URLSearchParams();
         if (params?.is_active !== undefined) {
             queryParams.append('is_active', String(params.is_active));
@@ -100,8 +98,17 @@ class ApiClient {
         if (params?.limit) {
             queryParams.append('limit', String(params.limit));
         }
+        return queryParams.toString();
+    }
 
-        const query = queryParams.toString();
+    async getDevices(params?: {
+        is_active?: boolean;
+        search?: string;
+        page?: number;
+        limit?: number;
+    }): Promise<DeviceListResponse> {
+        console.log('🔍 GET /devices - Получение устройств');
+        const query = this.buildQueryParams(params);
         return this.request<DeviceListResponse>(`/devices${query ? `?${query}` : ''}`);
     }
 
@@ -112,22 +119,7 @@ class ApiClient {
         limit?: number;
     }): Promise<DeviceListResponse> {
         console.log('🔍 GET /devices/without-applied - Получение устройств без применённых конфигураций');
-
-        const queryParams = new URLSearchParams();
-        if (params?.is_active !== undefined) {
-            queryParams.append('is_active', String(params.is_active));
-        }
-        if (params?.search) {
-            queryParams.append('search', params.search);
-        }
-        if (params?.page) {
-            queryParams.append('page', String(params.page));
-        }
-        if (params?.limit) {
-            queryParams.append('limit', String(params.limit));
-        }
-
-        const query = queryParams.toString();
+        const query = this.buildQueryParams(params);
         return this.request<DeviceListResponse>( `/devices/without-applied${query ? `?${query}` : ''}`);
     }
 

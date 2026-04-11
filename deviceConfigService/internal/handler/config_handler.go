@@ -2,6 +2,7 @@ package handler
 
 import (
 	"database/sql"
+	"deviceConfigService/internal/logger"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -39,7 +40,11 @@ func (h *ConfigHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(cfg)
+	err = json.NewEncoder(w).Encode(cfg)
+	if err != nil {
+		logger.Log.Printf("error encoding config: %v", err)
+		return
+	}
 }
 
 func (h *ConfigHandler) List(w http.ResponseWriter, r *http.Request) {
@@ -63,7 +68,11 @@ func (h *ConfigHandler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.NewEncoder(w).Encode(configs)
+	err = json.NewEncoder(w).Encode(configs)
+	if err != nil {
+		logger.Log.Printf("error encoding config: %v", err)
+		return
+	}
 }
 
 func (h *ConfigHandler) Apply(w http.ResponseWriter, r *http.Request) {
@@ -76,7 +85,11 @@ func (h *ConfigHandler) Apply(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	json.NewEncoder(w).Encode(config)
+	err = json.NewEncoder(w).Encode(config)
+	if err != nil {
+		logger.Log.Printf("error encoding config: %v", err)
+		return
+	}
 	//w.WriteHeader(http.StatusOK)
 }
 
@@ -99,5 +112,9 @@ func (h *ConfigHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.NewEncoder(w).Encode(cfg)
+	err = json.NewEncoder(w).Encode(cfg)
+	if err != nil {
+		logger.Log.Printf("error encoding config: %v", err)
+		return
+	}
 }
