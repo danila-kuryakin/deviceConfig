@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"deviceConfigService/internal/logger"
 	"deviceConfigService/internal/model"
-	"fmt"
 )
 
 type DeviceRepository struct {
@@ -48,37 +47,38 @@ func (r *DeviceRepository) Create(ctx context.Context, d *model.Device) (*model.
 }
 
 func (r *DeviceRepository) List(ctx context.Context, isActive *bool, search string, limit, offset int) (*model.DeviceListResponse, error) {
+
 	query := `
 	SELECT id, hostname, ip, location, is_active, created_at
 	FROM devices
-	WHERE 1=1
+	WHERE ($1::boolean IS NULL OR is_active = $1)
+	  AND ($2 = '' OR hostname ILIKE '%' || $2 || '%')
+	ORDER BY id DESC
+	LIMIT $3 OFFSET $4
 	`
-	args := []interface{}{}
-	argID := 1
 
+	var active interface{}
 	if isActive != nil {
-		query += fmt.Sprintf(" AND is_active = $%d", argID)
-		args = append(args, *isActive)
-		argID++
+		active = *isActive
+	} else {
+		active = nil
 	}
 
-	if search != "" {
-		query += fmt.Sprintf(" AND hostname ILIKE $%d", argID)
-		args = append(args, "%"+search+"%")
-		argID++
-	}
-
-	query += fmt.Sprintf(" ORDER BY created_at DESC LIMIT $%d OFFSET $%d", argID, argID+1)
-	args = append(args, limit, offset)
-
-	rows, err := r.db.QueryContext(ctx, query, args...)
+	rows, err := r.db.QueryContext(
+		ctx,
+		query,
+		active,
+		search,
+		limit,
+		offset,
+	)
 	if err != nil {
 		return nil, err
 	}
 	defer func(rows *sql.Rows) {
 		err := rows.Close()
 		if err != nil {
-			logger.Log.Println("Error closing rows: ", err)
+			logger.Log.Printf("Error closing rows: %v", err)
 		}
 	}(rows)
 
@@ -86,6 +86,7 @@ func (r *DeviceRepository) List(ctx context.Context, isActive *bool, search stri
 
 	for rows.Next() {
 		var d model.Device
+
 		if err := rows.Scan(
 			&d.ID,
 			&d.Hostname,
@@ -96,7 +97,12 @@ func (r *DeviceRepository) List(ctx context.Context, isActive *bool, search stri
 		); err != nil {
 			return nil, err
 		}
+
 		devices = append(devices, d)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 
 	var resp = &model.DeviceListResponse{
