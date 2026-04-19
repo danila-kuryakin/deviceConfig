@@ -30,8 +30,8 @@ func (s *DeviceService) Delete(ctx context.Context, id int64) error {
 	return s.repo.Device.Delete(ctx, id)
 }
 
-func (s *DeviceService) ListWithStats(ctx context.Context) ([]model.DeviceWithStats, error) {
-	return s.repo.ListWithStats(ctx)
+func (s *DeviceService) ListWithStats(ctx context.Context, isActive *bool, search string, limit, offset int) ([]model.DeviceWithStats, error) {
+	return s.repo.ListWithStats(ctx, isActive, search, limit, offset)
 }
 
 func (s *DeviceService) ListWithoutApplied(ctx context.Context, limit, offset int) (*model.DeviceListResponse, error) {

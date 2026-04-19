@@ -5,18 +5,30 @@ import { EditDevice } from './components/EditDevice';
 import { ConfigDetails } from './components/ConfigDetails';
 import { router } from './utils/router';
 
+/**
+ * Главный класс приложения
+ * Управляет отображением компонентов в зависимости от текущего URL
+ */
 class App {
     private deviceList: DeviceList | null = null;
     private deviceDetails: DeviceDetails | null = null;
     private createDevice: CreateDevice | null = null;
     private editDevice: EditDevice | null = null;
     private configDetails: ConfigDetails | null = null;
-    private currentDeviceId: number | null = null; // Сохраняем текущий deviceId
+    private currentDeviceId: number | null = null;
 
+    /**
+     * Конструктор приложения
+     * Автоматически вызывает инициализацию при создании экземпляра
+     */
     constructor() {
         this.init();
     }
 
+    /**
+     * Инициализация приложения
+     * Регистрирует все маршруты и запускает роутер
+     */
     private init(): void {
         router.register('list', () => this.showDeviceList());
         router.register('device', (params) => this.showDeviceDetails(params?.id));
@@ -27,6 +39,10 @@ class App {
         router.start();
     }
 
+    /**
+     * Отображение списка устройств
+     * Создает контейнер и инициализирует компонент DeviceList
+     */
     private showDeviceList(): void {
         const appContainer = document.getElementById('app');
         if (!appContainer) return;
@@ -45,6 +61,10 @@ class App {
         );
     }
 
+    /**
+     * Отображение деталей устройства
+     * @param deviceId - ID устройства (строка из URL параметров)
+     */
     private async showDeviceDetails(deviceId?: string): Promise<void> {
         if (!deviceId) {
             router.navigate('list');
@@ -67,6 +87,9 @@ class App {
         );
     }
 
+    /**
+     * Отображение формы создания устройства
+     */
     private showCreateDevice(): void {
         const appContainer = document.getElementById('app');
         if (!appContainer) return;
@@ -79,6 +102,10 @@ class App {
         );
     }
 
+    /**
+     * Отображение формы редактирования устройства
+     * @param deviceId - ID устройства (строка из URL параметров)
+     */
     private showEditDevice(deviceId?: string): void {
         if (!deviceId) {
             router.navigate('list');
@@ -97,6 +124,10 @@ class App {
         );
     }
 
+    /**
+     * Отображение деталей конфигурации
+     * @param configId - ID конфигурации (строка из URL параметров)
+     */
     private showConfigDetails(configId?: string): void {
         if (!configId) {
             router.navigate('list');
@@ -123,6 +154,9 @@ class App {
     }
 }
 
+/**
+ * Запуск приложения после полной загрузки DOM
+ */
 document.addEventListener('DOMContentLoaded', () => {
     new App();
 });

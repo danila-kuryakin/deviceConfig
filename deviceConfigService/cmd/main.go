@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"deviceConfigService/internal/config"
 	"deviceConfigService/internal/logger"
 	"deviceConfigService/internal/repository/postgres"
@@ -8,7 +9,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
+	"syscall"
+	"time"
 
 	_ "github.com/lib/pq"
 
@@ -29,8 +33,8 @@ func main() {
 		}
 	}(file)
 
-	config.LoadEnv("config/.env")
-	cfg := config.LoadConfig("config/config.yml")
+	config.LoadEnv("./config/.env.example")
+	cfg := config.LoadConfig("./config/config.yml")
 
 	// Конфигурация и подключение к PostgreSQL по настройкам файлов конфигурации
 	postgresConf := postgres.PostgresConfig{
@@ -43,15 +47,34 @@ func main() {
 	}
 	db := postgres.NewPostgresDB(postgresConf)
 
+	// Инициализация слоев
 	repo := repository.NewRepository(db)
 	services := service.NewService(repo)
 	handlers := handler.NewHandler(services)
 
-	router := handlers.InitRoutes()
+	// Создание сервера и инициализация роутов
+	srv := &http.Server{Addr: fmt.Sprintf(":%s", cfg.Server.Port.Rest)}
+	srv.Handler = handlers.InitRoutes()
+	// Запуск сервера
+	go func() {
+		logger.Log.Println(fmt.Sprintf("server started :%s", cfg.Server.Port.Rest))
+		if err := srv.ListenAndServe(); err != nil {
+			logger.Log.Println(fmt.Sprintf("Server error: %v", err))
+		}
+	}()
 
-	logger.Log.Println(fmt.Sprintf("server started :%s", cfg.Server.Port.Rest))
-	if err := http.ListenAndServe(fmt.Sprintf(":%s", cfg.Server.Port.Rest), router); err != nil {
-		logger.Log.Println(fmt.Sprintf("Server error: %v", err))
+	// Это конструкция ждёт нажатия Ctrl+C
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+	<-quit
+
+	// Завершение работы сервера, ждёт 20 сек, пока клиент закончит свою работу
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(ctx); err != nil {
+		logger.Log.Fatal("Server stop error:", err)
 	}
 
+	logger.Log.Println("Server shutdown successfully")
 }

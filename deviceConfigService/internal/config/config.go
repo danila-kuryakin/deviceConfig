@@ -43,7 +43,7 @@ func LoadConfig(path string) *Config {
 	return &cfg
 }
 
-// LoadEnv загружает .env файл в окружение. Строки .env файла:
+// LoadEnv загружает .env.example файл в окружение. Строки .env.example файла:
 // POSTGRES_USER - Имя пользователя
 // POSTGRES_PASSWORD - Пароль
 func LoadEnv(path string) {

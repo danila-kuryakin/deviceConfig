@@ -4,7 +4,7 @@
 3) docker compose up --build
 4) В браузере открыть http://localhost:8080
 
-Оставил в проекте .env файл и жестко задал константы в docker-compose для демонстрации. Обычно это все убираю.
+Оставил в проекте .env.example файл и жестко задал константы в docker-compose для демонстрации.
 
 Задание 3.
 
@@ -236,7 +236,15 @@ ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 defer cancel()
 ```
 
-2.8. Не закрывается серверная ошибка
+2.8. Не обрабатывается серверная ошибка
+
+```go
+if err := http.ListenAndServe(":8081", nil); err != nil {
+    log.Println(fmt.Sprintf("Server error: %v", err))
+}
+```
+
+вместо 
 
 ```go
 http.ListenAndServe(":8081", nil)
@@ -249,4 +257,14 @@ http.ListenAndServe(":8081", nil)
 
 ```go
 w.Header().Set("Content-Type", "application/json")
+if err := json.NewEncoder(w).Encode(configs); err != nil {
+    return
+}
+```
+
+вместо 
+
+```go
+w.WriteHeader(http.StatusOK)
+w.Write([]byte(fmt.Sprintf("total configs: %d", len(configs))))
 ```

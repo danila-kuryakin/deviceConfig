@@ -49,11 +49,21 @@ func (r *DeviceRepository) Create(ctx context.Context, d *model.Device) (*model.
 func (r *DeviceRepository) List(ctx context.Context, isActive *bool, search string, limit, offset int) (*model.DeviceListResponse, error) {
 
 	query := `
-	SELECT id, hostname, ip, location, is_active, created_at
-	FROM devices
-	WHERE ($1::boolean IS NULL OR is_active = $1)
+	SELECT 
+	    d.id, 
+	    d.hostname, 
+	    d.ip, 
+	    d.location, 
+	    d.is_active, 
+	    d.created_at,
+	    COUNT(c.id) AS configs_count,
+		MAX(c.created_at) AS last_config_at
+	FROM devices d
+	LEFT JOIN configs c ON c.device_id = d.id
+	WHERE ($1::boolean IS NULL OR d.is_active = $1)
 	  AND ($2 = '' OR hostname ILIKE '%' || $2 || '%')
-	ORDER BY id DESC
+	GROUP BY d.id
+	ORDER BY d.id DESC
 	LIMIT $3 OFFSET $4
 	`
 
@@ -94,6 +104,8 @@ func (r *DeviceRepository) List(ctx context.Context, isActive *bool, search stri
 			&d.Location,
 			&d.IsActive,
 			&d.CreatedAt,
+			&d.ConfigsCount,
+			&d.LastConfigAt,
 		); err != nil {
 			return nil, err
 		}
@@ -172,7 +184,7 @@ func (r *DeviceRepository) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-func (r *DeviceRepository) ListWithStats(ctx context.Context) ([]model.DeviceWithStats, error) {
+func (r *DeviceRepository) ListWithStats(ctx context.Context, isActive *bool, search string, limit, offset int) ([]model.DeviceWithStats, error) {
 
 	query := `
 	SELECT 

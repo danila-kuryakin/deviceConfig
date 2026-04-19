@@ -28,6 +28,7 @@ func (h *ConfigHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var c model.Config
 	if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
 		http.Error(w, "invalid body", http.StatusBadRequest)
+		logger.Log.Println("invalid Decode:", err)
 		return
 	}
 
@@ -36,12 +37,14 @@ func (h *ConfigHandler) Create(w http.ResponseWriter, r *http.Request) {
 	cfg, err := h.service.Config.Create(r.Context(), &c)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
+		logger.Log.Println("invalid Create:", err)
 		return
 	}
 
 	w.WriteHeader(http.StatusCreated)
 	err = json.NewEncoder(w).Encode(cfg)
 	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logger.Log.Printf("error encoding config: %v", err)
 		return
 	}
@@ -65,11 +68,13 @@ func (h *ConfigHandler) List(w http.ResponseWriter, r *http.Request) {
 	configs, err := h.service.Config.List(r.Context(), deviceID, limit, offset)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
+		logger.Log.Println("invalid List:", err)
 		return
 	}
 
 	err = json.NewEncoder(w).Encode(configs)
 	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logger.Log.Printf("error encoding config: %v", err)
 		return
 	}
@@ -83,10 +88,12 @@ func (h *ConfigHandler) Apply(w http.ResponseWriter, r *http.Request) {
 	config, err := h.service.Apply(r.Context(), id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
+		logger.Log.Println("invalid Apply:", err)
 		return
 	}
 	err = json.NewEncoder(w).Encode(config)
 	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logger.Log.Printf("error encoding config: %v", err)
 		return
 	}
@@ -106,6 +113,7 @@ func (h *ConfigHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			http.Error(w, "config not found", http.StatusNotFound)
+			logger.Log.Println("invalid GetByID:", err)
 			return
 		}
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -114,6 +122,7 @@ func (h *ConfigHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	err = json.NewEncoder(w).Encode(cfg)
 	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logger.Log.Printf("error encoding config: %v", err)
 		return
 	}

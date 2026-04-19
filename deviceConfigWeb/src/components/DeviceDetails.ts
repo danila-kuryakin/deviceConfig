@@ -39,7 +39,6 @@ export class DeviceDetails {
             this.device = response.devices.find(d => d.id === this.deviceId) || null;
             this.renderDeviceInfo();
         } catch (error) {
-            console.error('Failed to load device info:', error);
             this.showError('Ошибка загрузки информации об устройстве');
         }
     }
@@ -59,7 +58,6 @@ export class DeviceDetails {
                 const endIndex = startIndex + this.itemsPerPage;
                 this.configs = response.configs.slice(startIndex, endIndex);
             } else {
-                console.warn('configs не является массивом:', response);
                 this.configs = [];
                 this.totalConfigs = 0;
                 this.totalPages = 1;
@@ -69,7 +67,6 @@ export class DeviceDetails {
             this.renderConfigsList();
             this.renderConfigsPagination();
         } catch (error) {
-            console.error('Failed to load configs:', error);
             this.showError('Ошибка загрузки конфигураций');
             this.configs = [];
             this.totalConfigs = 0;

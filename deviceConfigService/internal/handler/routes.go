@@ -119,7 +119,21 @@ func (h *Handler) InitRoutes() *http.ServeMux {
 		http.NotFound(w, r)
 	})
 
-	mux.HandleFunc("/devices/stats", h.Device.ListWithStats)
+	mux.HandleFunc("/devices/stats", func(w http.ResponseWriter, r *http.Request) {
+		enableCORS(w)
+		logger.Log.Println("Devices stats: ", r.Method, r.URL.Path)
+
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		if r.Method == http.MethodGet {
+			h.Device.ListWithStats(w, r)
+			return
+		}
+
+		http.NotFound(w, r)
+	})
 
 	return mux
 }

@@ -3,13 +3,15 @@ package model
 import "time"
 
 type Device struct {
-	ID        int64     `json:"id"`
-	Hostname  string    `json:"hostname"`
-	IP        string    `json:"ip"`
-	Location  string    `json:"location"`
-	IsActive  bool      `json:"is_active"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID           int64      `json:"id"`
+	Hostname     string     `json:"hostname"`
+	IP           string     `json:"ip"`
+	Location     string     `json:"location"`
+	IsActive     bool       `json:"is_active"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
+	ConfigsCount int        `json:"configs_count"`
+	LastConfigAt *time.Time `json:"last_config_at"`
 }
 
 type Config struct {

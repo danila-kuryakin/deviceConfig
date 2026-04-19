@@ -12,7 +12,7 @@ CREATE TABLE configs
 (
     id SERIAL PRIMARY KEY,
     device_id INT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
-    version INT NOT NULL,
+    version SERIAL,
     content TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT now(),
     applied_at TIMESTAMP NULL

@@ -6,6 +6,8 @@ export interface Device {
     is_active: boolean;
     created_at: string;
     updated_at: string;
+    configs_count: number;
+    last_config_at: string;
 }
 
 export interface Config {
@@ -26,11 +28,6 @@ export interface CreateDeviceDto {
 
 export interface CreateConfigDto {
     content: string;
-}
-
-export interface ApiResponse<T> {
-    data: T;
-    message?: string;
 }
 
 export interface DeviceListResponse {

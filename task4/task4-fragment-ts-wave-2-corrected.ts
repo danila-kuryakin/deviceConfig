@@ -41,6 +41,7 @@ export async function loadDeviceConfigs(device: Device) {
   abortController?.abort();
   abortController = new AbortController();
 
+  // обработка ошибок
   try {
     const list = await fetchConfigs(device.id, abortController.signal);
 
@@ -58,6 +59,7 @@ export async function loadDeviceConfigs(device: Device) {
       const el = document.createElement("div");
       el.innerText = `v${c.version}: ${c.content}`;
 
+      // обработка ошибок
       el.onclick = async () => {
         try {
           await markConfigApplied(c.id);
@@ -81,6 +83,7 @@ export async function loadDeviceConfigs(device: Device) {
 document.querySelectorAll(".device-item").forEach((node) => {
   const el = node as HTMLDivElement;
 
+  // проверка на NaN
   const id = Number(el.dataset.id);
   if (Number.isNaN(id)) return;
 

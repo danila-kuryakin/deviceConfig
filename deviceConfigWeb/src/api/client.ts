@@ -6,7 +6,7 @@ import {
     DeviceListResponse, ConfigListResponse
 } from '../types';
 
-// const API_BASE_URL = 'http://localhost:8081'; // для отладки
+// const API_BASE_URL = 'http://localhost:8081'; // для разработки
 const API_BASE_URL = '/api'; // для docker + nginx
 
 class ApiClient {

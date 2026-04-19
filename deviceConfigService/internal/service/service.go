@@ -18,7 +18,7 @@ type Device interface {
 	List(ctx context.Context, isActive *bool, search string, limit, offset int) (*model.DeviceListResponse, error)
 	Update(ctx context.Context, id int64, d *model.Device) (*model.Device, error)
 	Delete(ctx context.Context, id int64) error
-	ListWithStats(ctx context.Context) ([]model.DeviceWithStats, error)
+	ListWithStats(ctx context.Context, isActive *bool, search string, limit, offset int) ([]model.DeviceWithStats, error)
 	ListWithoutApplied(ctx context.Context, limit, offset int) (*model.DeviceListResponse, error)
 }
 

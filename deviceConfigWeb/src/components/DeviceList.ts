@@ -54,7 +54,6 @@ export class DeviceList {
             }
 
             if (response && response.devices && Array.isArray(response.devices)) {
-                // this.devices = response.devices;
                 this.totalDevices = response.total;
                 this.totalPages = Math.ceil(response.total / this.itemsPerPage);
 
@@ -62,17 +61,14 @@ export class DeviceList {
                 const endIndex = startIndex + this.itemsPerPage;
                 this.devices = response.devices.slice(startIndex, endIndex);
             } else {
-                console.error('Неверный формат ответа:', response);
                 this.devices = [];
                 this.totalDevices = 0;
                 this.totalPages = 1;
             }
-
             this.updateDevicesInfo();
             this.renderTable();
             this.renderPagination();
         } catch (error) {
-            console.error('Failed to load devices:', error);
             this.devices = [];
             this.totalDevices = 0;
             this.totalPages = 1;
@@ -141,13 +137,15 @@ export class DeviceList {
                 <th>Hostname</th>
                 <th>IP адрес</th>
                 <th>Локация</th>
+                <th>Кол-во конфигураций</th>
+                <th>Последняя конфигурация</th>
                 <th>Статус</th>
                 <th>Действия</th>
                 <th>Удалить</th>
               </tr>
             </thead>
             <tbody id="devicesTableBody">
-              <tr><td colspan="7">Загрузка...</td></tr>
+              <tr><td colspan="9">Загрузка...</td></tr>
             </tbody>
           </table>
         </div>
@@ -233,13 +231,26 @@ export class DeviceList {
         return device.location || '—';
     }
 
+    private getDeviceConfigCount(device: Device): string {
+        return device.configs_count !== undefined ? device.configs_count.toString() : '0'
+    }
+
+    private formatDate(dateString: string): string {
+        if (!dateString) return '—';
+        try {
+            return new Date(dateString).toLocaleString();
+        } catch {
+            return '—';
+        }
+    }
+
     private renderTable(): void {
         const tbody = this.container.querySelector('#devicesTableBody');
         if (!tbody) return;
 
         if (!this.devices || !Array.isArray(this.devices)) {
             console.error('renderTable: devices не является массивом!', this.devices);
-            tbody.innerHTML = '<tr><td colspan="7" class="error-message">Ошибка загрузки данных</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" class="error-message">Ошибка загрузки данных</td></tr>';
             return;
         }
 
@@ -257,13 +268,15 @@ export class DeviceList {
                 message += ` по запросу "${this.escapeHtml(this.searchQuery)}"`;
             }
 
-            tbody.innerHTML = `<tr><td colspan="7" class="no-data">${message}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="no-data">${message}</td></tr>`;
             return;
         }
 
         tbody.innerHTML = this.devices.map(device => {
             const ipAddress = this.getDeviceIp(device);
             const location = this.getDeviceLocation(device);
+            const configCount = this.getDeviceConfigCount(device);
+            const configDate = this.formatDate(device.last_config_at);
 
             return `
         <tr>
@@ -271,6 +284,8 @@ export class DeviceList {
           <td>${this.escapeHtml(device.hostname)}</td>
           <td>${this.escapeHtml(ipAddress)}</td>
           <td>${this.escapeHtml(location)}</td>
+          <td>${this.escapeHtml(configCount)}</td>
+          <td>${this.escapeHtml(configDate)}</td>
           <td>
             <span class="status-badge ${device.is_active ? 'active' : 'inactive'}">
               ${device.is_active ? 'Активно' : 'Неактивно'}
